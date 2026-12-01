@@ -3,9 +3,10 @@ import { shop } from "@/shop.config";
 export type Currency = "RSD" | "EUR";
 export const CURRENCIES: Currency[] = ["RSD", "EUR"];
 
-/** Catalog prices are stored in dinars; euros are din / eurRate, rounded to cents. */
+/** Catalog prices are stored in dinars; euros use the fixed price list when set, otherwise din / eurRate rounded to cents. */
 export function convert(base: number, cur: Currency) {
-  return cur === "RSD" ? base : Math.round((base / shop.currency.eurRate) * 100) / 100;
+  if (cur === "RSD") return base;
+  return shop.currency.eurPrices[base] ?? Math.round((base / shop.currency.eurRate) * 100) / 100;
 }
 
 /** Orders shipped to the home country are charged in dinars, everywhere else in euros. */

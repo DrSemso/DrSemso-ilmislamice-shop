@@ -13,7 +13,6 @@ export default async function Page({ searchParams }: { searchParams: SP }) {
     <Catalog
       title="Setovi knjiga"
       eyebrow="Povoljnije u kompletu"
-      intro="Odabrane knjige u kompletu, po nižoj cijeni nego kad ih kupujete pojedinačno."
       crumbs={[{ label: "Početna", href: "/" }, { label: "Setovi knjiga" }]}
       query={{ isSet: true }}
       searchParams={await searchParams}
