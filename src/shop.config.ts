@@ -37,6 +37,12 @@ export const shop = {
     deliveryTime: "2 do 5 radnih dana",
   },
   // Optional gift wrapping at checkout, priced per currency (in that currency's own units).
+  // Customers in these cities (Serbia) can pick their books up in person, without shipping.
+  pickup: {
+    cities: ["Novi Pazar", "Tutin"],
+    label: "Lično preuzimanje",
+    text: "Knjige preuzimate lično, bez poštarine. Javićemo vam se telefonom da dogovorimo preuzimanje.",
+  },
   giftWrap: {
     RSD: 400,
     EUR: 3.5,

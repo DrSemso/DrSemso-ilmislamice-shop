@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { useCart } from "./cart";
 import { BookCover } from "./book-cover";
-import { convert, currencyForCountry, giftWrapFor, money, shippingFor, shippingLabel } from "@/lib/format";
+import { convert, currencyForCountry, giftWrapFor, money, pickupAvailable, shippingFor, shippingLabel } from "@/lib/format";
 import { shop } from "@/shop.config";
 import { placeOrder, type OrderInput } from "@/app/(shop)/narudzba/actions";
 import { FreeShippingBar } from "./free-shipping-bar";
@@ -21,7 +21,11 @@ export function CheckoutForm({ defaults, loggedIn }: { defaults: Defaults; logge
   const [country, setCountry] = useState(defaults.country || shop.shipping.countries[0]);
   const cur = currencyForCountry(country);
   const subtotal = subtotalIn(cur);
-  const shipping = shippingFor(subtotal, cur);
+  const [city, setCity] = useState(defaults.city ?? "");
+  const [wantsPickup, setWantsPickup] = useState(true);
+  const canPickup = pickupAvailable(city, country);
+  const pickup = canPickup && wantsPickup;
+  const shipping = pickup ? 0 : shippingFor(subtotal, cur);
   const [gift, setGift] = useState(false);
   const giftPrice = gift ? giftWrapFor(cur) : 0;
   const total = subtotal + (shipping ?? 0) + giftPrice;
@@ -49,6 +53,7 @@ export function CheckoutForm({ defaults, loggedIn }: { defaults: Defaults; logge
       note: String(f.get("note") ?? ""),
       save: f.get("save") === "on",
       giftWrap: gift,
+      pickup,
       lines: lines.map((l) => ({ id: l.id, quantity: l.quantity })),
     };
     setError(null);
@@ -96,7 +101,7 @@ export function CheckoutForm({ defaults, loggedIn }: { defaults: Defaults; logge
           {field("full_name", "Ime i prezime", { autoComplete: "name", required: true, className: "sm:col-span-6" })}
           {field("address", "Ulica i broj", { autoComplete: "street-address", required: true, className: "sm:col-span-6" })}
           {field("postal_code", "Poštanski broj", { autoComplete: "postal-code", required: true, className: "sm:col-span-2" })}
-          {field("city", "Grad", { autoComplete: "address-level2", required: true, className: "sm:col-span-4" })}
+          {field("city", "Grad", { autoComplete: "address-level2", required: true, className: "sm:col-span-4", onChange: (e) => setCity(e.target.value) })}
           <div className="sm:col-span-6">
             <label htmlFor="co-country" className="label">Država</label>
             <select id="co-country" name="country" value={country} onChange={(e) => setCountry(e.target.value)} className="input">
@@ -114,6 +119,24 @@ export function CheckoutForm({ defaults, loggedIn }: { defaults: Defaults; logge
             </label>
           )}
         </fieldset>
+        {canPickup && (
+          <fieldset className="space-y-3">
+            <legend className="mb-3 font-serif text-[22px] font-bold">Preuzimanje</legend>
+            <label className={`flex cursor-pointer items-start gap-3 rounded-[3px] border bg-card p-4 transition ${pickup ? "border-ink" : "border-line hover:border-ink/40"}`}>
+              <input type="radio" name="delivery" checked={pickup} onChange={() => setWantsPickup(true)} className="mt-1 accent-[var(--ink)]" />
+              <span className="flex-1">
+                <span className="flex flex-wrap justify-between gap-2 font-semibold"><span>{shop.pickup.label}</span><span>Besplatno</span></span>
+                <span className="block text-[14px] text-muted">{shop.pickup.text}</span>
+              </span>
+            </label>
+            <label className={`flex cursor-pointer items-start gap-3 rounded-[3px] border bg-card p-4 transition ${!pickup ? "border-ink" : "border-line hover:border-ink/40"}`}>
+              <input type="radio" name="delivery" checked={!pickup} onChange={() => setWantsPickup(false)} className="mt-1 accent-[var(--ink)]" />
+              <span className="flex-1">
+                <span className="flex flex-wrap justify-between gap-2 font-semibold"><span>Dostava kurirom na adresu</span><span className="tabular-nums">{shippingLabel(shippingFor(subtotal, cur), cur)}</span></span>
+              </span>
+            </label>
+          </fieldset>
+        )}
         <fieldset>
           <legend className="mb-3 font-serif text-[22px] font-bold">Poklon</legend>
           <label className={`flex cursor-pointer items-start gap-3 rounded-[3px] border bg-card p-4 transition ${gift ? "border-ink" : "border-line hover:border-ink/40"}`}>
@@ -133,7 +156,7 @@ export function CheckoutForm({ defaults, loggedIn }: { defaults: Defaults; logge
             <input type="radio" checked readOnly className="mt-1 accent-[var(--ink)]" />
             <span>
               <span className="font-semibold">Plaćanje pouzećem</span>
-              <span className="block text-[14px] text-muted">Iznos plaćate kuriru gotovinom kad paket stigne.</span>
+              <span className="block text-[14px] text-muted">{pickup ? "Iznos plaćate gotovinom kad preuzmete knjige." : "Iznos plaćate kuriru gotovinom kad paket stigne."}</span>
             </span>
           </label>
         </fieldset>
@@ -141,7 +164,7 @@ export function CheckoutForm({ defaults, loggedIn }: { defaults: Defaults; logge
 
       <aside className="h-fit space-y-5 bg-surface p-6 lg:sticky lg:top-36">
         <h2 className="font-serif text-[22px] font-bold">Vaša narudžba</h2>
-        <FreeShippingBar subtotal={subtotal} cur={cur} />
+        {!pickup && <FreeShippingBar subtotal={subtotal} cur={cur} />}
         <ul className="space-y-3">
           {lines.map((l) => (
             <li key={l.id} className="flex items-center gap-3 text-[14px]">
@@ -155,9 +178,9 @@ export function CheckoutForm({ defaults, loggedIn }: { defaults: Defaults; logge
         </ul>
         <dl className="space-y-2 border-t border-line pt-4 text-[15px]">
           <div className="flex justify-between"><dt>Knjige</dt><dd className="tabular-nums">{money(subtotal, cur)}</dd></div>
-          <div className="flex justify-between"><dt>Dostava</dt><dd className="tabular-nums">{shippingLabel(shipping, cur)}</dd></div>
+          <div className="flex justify-between"><dt>Dostava</dt><dd className="tabular-nums">{pickup ? shop.pickup.label : shippingLabel(shipping, cur)}</dd></div>
           {gift && <div className="flex justify-between"><dt>Poklon pakovanje</dt><dd className="tabular-nums">{money(giftPrice, cur)}</dd></div>}
-          <div className="flex justify-between border-t border-line pt-3 text-[18px] font-bold"><dt>Za plaćanje pouzećem</dt><dd className="text-right tabular-nums">{money(total, cur)}{shipping == null && <span className="block text-[12px] font-normal text-muted">+ dostava</span>}</dd></div>
+          <div className="flex justify-between border-t border-line pt-3 text-[18px] font-bold"><dt>{pickup ? "Za plaćanje pri preuzimanju" : "Za plaćanje pouzećem"}</dt><dd className="text-right tabular-nums">{money(total, cur)}{shipping == null && <span className="block text-[12px] font-normal text-muted">+ dostava</span>}</dd></div>
         </dl>
         <p className="text-[12.5px] text-muted">
           {cur === "RSD" ? "Za dostavu u Srbiji plaćate u dinarima." : `Za dostavu van Srbije plaćate u eurima. ${shop.shipping.byAgreementNote}`}

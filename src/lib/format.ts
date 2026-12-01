@@ -9,6 +9,15 @@ export function convert(base: number, cur: Currency) {
   return shop.currency.eurPrices[base] ?? Math.round((base / shop.currency.eurRate) * 100) / 100;
 }
 
+const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "dj").toLowerCase().replace(/[^a-z]+/g, " ").trim();
+
+/** Personal pickup is offered when the city (any case/diacritics, e.g. "novi pazar") is a pickup city in the home country. */
+export function pickupAvailable(city: string, country: string) {
+  if (country !== shop.currency.homeCountry) return false;
+  const c = norm(city);
+  return shop.pickup.cities.some((p) => norm(p) === c);
+}
+
 /** Orders shipped to the home country are charged in dinars, everywhere else in euros. */
 export function currencyForCountry(country: string): Currency {
   return country === shop.currency.homeCountry ? "RSD" : "EUR";
