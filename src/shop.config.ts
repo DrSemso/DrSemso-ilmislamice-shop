@@ -13,6 +13,11 @@ export const shop = {
   currency: {
     base: "RSD" as const,
     eurRate: 120, // 1800 din = 15 €
+    // Fixed, rounded euro prices for common dinar prices; any other price uses din / eurRate.
+    eurPrices: {
+      250: 2, 350: 3, 700: 6, 800: 7, 900: 7.5, 1500: 13, 1900: 16, 3500: 30, 4200: 35,
+      8800: 75, 9400: 80, 10000: 85, 10600: 90, 11800: 100, 14000: 120, 15000: 130,
+    } as Record<number, number>,
     homeCountry: "Srbija", // orders shipped here are charged in dinars, all other countries in euros
   },
   contact: {
@@ -28,7 +33,7 @@ export const shop = {
     RSD: { price: 600 as number | null, freeFrom: 7000 },
     EUR: { price: null as number | null, freeFrom: 0 },
     byAgreementNote: "Cijenu dostave van Srbije javljamo Vam telefonom prije slanja, zavisi od toga gdje šaljemo.",
-    countries: ["Srbija", "Bosna i Hercegovina", "Crna Gora", "Hrvatska", "Kosovo", "Makedonija", "Slovenija", "Austrija", "Njemačka", "Švicarska", "Drugo"],
+    countries: ["Srbija", "Bosna i Hercegovina", "Crna Gora", "Hrvatska", "Kosovo", "Makedonija", "Slovenija", "Austrija", "Njemačka", "Švicarska", "Belgija", "Holandija", "Italija", "Luksemburg", "Francuska", "Danska", "Norveška", "Švedska", "Finska", "Rusija", "Kanada", "Australija", "Drugo"],
     deliveryTime: "2 do 5 radnih dana",
   },
   // Optional gift wrapping at checkout, priced per currency (in that currency's own units).
