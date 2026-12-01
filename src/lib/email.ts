@@ -53,13 +53,13 @@ function itemsTable(order: Order, items: Pick<OrderItem, "title" | "price" | "qu
     )
     .join("");
   return `<table width="100%" cellpadding="0" cellspacing="0" style="font-size:14px">${rows}
-<tr><td style="padding:8px 0;color:#6b6b6b">Dostava</td><td style="padding:8px 0;text-align:right;color:#6b6b6b">${shippingLabel(order.shipping == null ? null : Number(order.shipping), order.currency)}</td></tr>
+<tr><td style="padding:8px 0;color:#6b6b6b">Dostava</td><td style="padding:8px 0;text-align:right;color:#6b6b6b">${order.pickup ? shop.pickup.label : shippingLabel(order.shipping == null ? null : Number(order.shipping), order.currency)}</td></tr>
 ${order.gift_wrap ? `<tr><td style="padding:8px 0;color:#6b6b6b">Poklon pakovanje</td><td style="padding:8px 0;text-align:right;color:#6b6b6b">${money(Number(order.gift_wrap), order.currency)}</td></tr>` : ""}
 <tr><td style="padding:8px 0;font-weight:bold">Ukupno za plaćanje pouzećem</td><td style="padding:8px 0;text-align:right;font-weight:bold">${money(order.total, order.currency)}${order.shipping == null ? " + dostava" : ""}</td></tr></table>${order.shipping == null ? `<p style="color:#6b6b6b;font-size:14px">${shop.shipping.byAgreementNote}</p>` : ""}`;
 }
 
 function address(order: Order) {
-  return `<p style="font-size:14px;line-height:1.6;margin:20px 0 0"><b>Adresa za dostavu</b><br>${esc(order.full_name)}<br>${esc(order.address)}<br>${esc(order.postal_code)} ${esc(order.city)}, ${esc(order.country)}<br>Tel: ${esc(order.phone)}${order.note ? `<br><br><b>Napomena:</b> ${esc(order.note)}` : ""}</p>`;
+  return `<p style="font-size:14px;line-height:1.6;margin:20px 0 0"><b>${order.pickup ? `${shop.pickup.label} (${esc(order.city)})` : "Adresa za dostavu"}</b><br>${esc(order.full_name)}<br>${esc(order.address)}<br>${esc(order.postal_code)} ${esc(order.city)}, ${esc(order.country)}<br>Tel: ${esc(order.phone)}${order.note ? `<br><br><b>Napomena:</b> ${esc(order.note)}` : ""}</p>`;
 }
 
 export async function sendOrderEmails(order: Order, items: Pick<OrderItem, "title" | "price" | "quantity">[]) {
