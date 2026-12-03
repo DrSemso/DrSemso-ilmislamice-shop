@@ -32,6 +32,8 @@ export const shop = {
     // price null = "po dogovoru": the shop calls the customer with the shipping cost (depends on where they order from).
     RSD: { price: 600 as number | null, freeFrom: 7000 },
     EUR: { price: null as number | null, freeFrom: 0 },
+    // Free shipping above this order subtotal (in that country's currency, i.e. euros outside Serbia).
+    freeByCountry: { "Crna Gora": 100 } as Record<string, number>,
     byAgreementNote: "Cijenu dostave van Srbije javljamo Vam telefonom prije slanja, zavisi od toga gdje šaljemo.",
     countries: ["Srbija", "Bosna i Hercegovina", "Crna Gora", "Hrvatska", "Kosovo", "Makedonija", "Slovenija", "Austrija", "Njemačka", "Švicarska", "Belgija", "Holandija", "Italija", "Luksemburg", "Francuska", "Danska", "Norveška", "Švedska", "Finska", "Rusija", "Kanada", "Australija", "Drugo"],
     deliveryTime: "2 do 5 radnih dana",
@@ -58,6 +60,7 @@ export const shop = {
   // Delivery and pickup summary shown in the cart overview.
   deliveryInfo: {
     shipping: "Dostava za Srbiju 600 din. (cijena dostave za druge zemlje se razlikuje)",
+    extra: ["Besplatna dostava za Crnu Goru iznad 100 €"],
   },
   giftWrap: {
     RSD: 400,
@@ -104,7 +107,7 @@ export const shop = {
     },
     {
       q: "Koliko košta dostava?",
-      a: "U Srbiji dostava košta 600 din, a iznad 7.000 din je besplatna. Za ostale zemlje cijena dostave je po dogovoru: nakon narudžbe Vas zovemo i kažemo koliko košta, zavisi odakle naručujete.",
+      a: "U Srbiji dostava košta 600 din, a iznad 7.000 din je besplatna. U Crnu Goru dostava je besplatna iznad 100 €. Za ostale zemlje cijena dostave je po dogovoru: nakon narudžbe Vas zovemo i kažemo koliko košta, zavisi odakle naručujete.",
     },
     {
       q: "Da li dostavljate u moju zemlju?",
