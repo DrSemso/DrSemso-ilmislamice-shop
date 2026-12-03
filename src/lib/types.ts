@@ -74,6 +74,7 @@ export type Order = {
   /** Gift wrapping price in the order's currency; null = no gift wrapping. Included in total. */
   gift_wrap?: number | null;
   pickup?: boolean | null;
+  payment?: "cod" | "bank" | null;
   total: number;
   /** Currency the order is charged in (amounts on the order and its items are in it). */
   currency: "RSD" | "EUR";

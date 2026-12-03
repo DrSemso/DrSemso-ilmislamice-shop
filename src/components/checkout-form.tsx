@@ -5,10 +5,11 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { useCart } from "./cart";
 import { BookCover } from "./book-cover";
-import { convert, currencyForCountry, giftWrapFor, money, pickupAvailable, shippingFor, shippingLabel } from "@/lib/format";
+import { convert, currencyForCountry, giftWrapFor, money, pickupLabel, pickupPlace, shippingFor, shippingLabel } from "@/lib/format";
 import { shop } from "@/shop.config";
 import { placeOrder, type OrderInput } from "@/app/(shop)/narudzba/actions";
 import { FreeShippingBar } from "./free-shipping-bar";
+import { BankDetails } from "./bank-details";
 
 type Defaults = Pick<OrderInput, "email" | "full_name" | "phone" | "address" | "city" | "postal_code" | "country">;
 
@@ -23,7 +24,9 @@ export function CheckoutForm({ defaults, loggedIn }: { defaults: Defaults; logge
   const subtotal = subtotalIn(cur);
   const [city, setCity] = useState(defaults.city ?? "");
   const [wantsPickup, setWantsPickup] = useState(true);
-  const canPickup = pickupAvailable(city, country);
+  const place = pickupPlace(city, country);
+  const canPickup = place != null;
+  const [payment, setPayment] = useState<"cod" | "bank">("cod");
   const pickup = canPickup && wantsPickup;
   const shipping = pickup ? 0 : shippingFor(subtotal, cur);
   const [gift, setGift] = useState(false);
@@ -54,6 +57,7 @@ export function CheckoutForm({ defaults, loggedIn }: { defaults: Defaults; logge
       save: f.get("save") === "on",
       giftWrap: gift,
       pickup,
+      payment,
       lines: lines.map((l) => ({ id: l.id, quantity: l.quantity })),
     };
     setError(null);
@@ -61,7 +65,7 @@ export function CheckoutForm({ defaults, loggedIn }: { defaults: Defaults; logge
       const res = await placeOrder(input);
       if (res.ok) {
         clear();
-        router.push(`/narudzba/hvala?broj=${res.number}`);
+        router.push(`/narudzba/hvala?broj=${res.number}${payment === "bank" ? "&uplata=1" : ""}`);
         return;
       }
       setError(res.error);
@@ -125,7 +129,7 @@ export function CheckoutForm({ defaults, loggedIn }: { defaults: Defaults; logge
             <label className={`flex cursor-pointer items-start gap-3 rounded-[3px] border bg-card p-4 transition ${pickup ? "border-ink" : "border-line hover:border-ink/40"}`}>
               <input type="radio" name="delivery" checked={pickup} onChange={() => setWantsPickup(true)} className="mt-1 accent-[var(--ink)]" />
               <span className="flex-1">
-                <span className="flex flex-wrap justify-between gap-2 font-semibold"><span>{shop.pickup.label}</span><span>Besplatno</span></span>
+                <span className="flex flex-wrap justify-between gap-2 font-semibold"><span>{shop.pickup.label} ({place?.city})</span><span>{place?.fee === "besplatno" ? "Besplatno" : place?.fee}</span></span>
                 <span className="block text-[14px] text-muted">{shop.pickup.text}</span>
               </span>
             </label>
@@ -152,13 +156,23 @@ export function CheckoutForm({ defaults, loggedIn }: { defaults: Defaults; logge
         </fieldset>
         <fieldset>
           <legend className="mb-3 font-serif text-[22px] font-bold">Plaćanje</legend>
-          <label className="flex items-start gap-3 rounded-[3px] border border-ink bg-card p-4">
-            <input type="radio" checked readOnly className="mt-1 accent-[var(--ink)]" />
-            <span>
-              <span className="font-semibold">Plaćanje pouzećem</span>
-              <span className="block text-[14px] text-muted">{pickup ? "Iznos plaćate gotovinom kad preuzmete knjige." : "Iznos plaćate kuriru gotovinom kad paket stigne."}</span>
-            </span>
-          </label>
+          <div className="space-y-3">
+            <label className={`flex cursor-pointer items-start gap-3 rounded-[3px] border bg-card p-4 transition ${payment === "cod" ? "border-ink" : "border-line hover:border-ink/40"}`}>
+              <input type="radio" name="payment" checked={payment === "cod"} onChange={() => setPayment("cod")} className="mt-1 accent-[var(--ink)]" />
+              <span>
+                <span className="font-semibold">{pickup ? "Plaćanje pri preuzimanju" : "Plaćanje pouzećem"}</span>
+                <span className="block text-[14px] text-muted">{pickup ? "Iznos plaćate gotovinom kad preuzmete knjige." : "Iznos plaćate kuriru gotovinom kad paket stigne."}</span>
+              </span>
+            </label>
+            <label className={`flex cursor-pointer items-start gap-3 rounded-[3px] border bg-card p-4 transition ${payment === "bank" ? "border-ink" : "border-line hover:border-ink/40"}`}>
+              <input type="radio" name="payment" checked={payment === "bank"} onChange={() => setPayment("bank")} className="mt-1 accent-[var(--ink)]" />
+              <span>
+                <span className="font-semibold">{shop.bankTransfer.label}</span>
+                <span className="block text-[14px] text-muted">Uplatite iznos na račun, a knjige šaljemo kad uplata stigne. Kao svrhu uplate upišite broj narudžbe.</span>
+                {payment === "bank" && <BankDetails className="mt-3" />}
+              </span>
+            </label>
+          </div>
         </fieldset>
       </div>
 
@@ -178,18 +192,18 @@ export function CheckoutForm({ defaults, loggedIn }: { defaults: Defaults; logge
         </ul>
         <dl className="space-y-2 border-t border-line pt-4 text-[15px]">
           <div className="flex justify-between"><dt>Knjige</dt><dd className="tabular-nums">{money(subtotal, cur)}</dd></div>
-          <div className="flex justify-between"><dt>Dostava</dt><dd className="tabular-nums">{pickup ? shop.pickup.label : shippingLabel(shipping, cur)}</dd></div>
+          <div className="flex justify-between"><dt>Dostava</dt><dd className="tabular-nums">{pickup ? pickupLabel(city, country) : shippingLabel(shipping, cur)}</dd></div>
           {gift && <div className="flex justify-between"><dt>Poklon pakovanje</dt><dd className="tabular-nums">{money(giftPrice, cur)}</dd></div>}
-          <div className="flex justify-between border-t border-line pt-3 text-[18px] font-bold"><dt>{pickup ? "Za plaćanje pri preuzimanju" : "Za plaćanje pouzećem"}</dt><dd className="text-right tabular-nums">{money(total, cur)}{shipping == null && <span className="block text-[12px] font-normal text-muted">+ dostava</span>}</dd></div>
+          <div className="flex justify-between border-t border-line pt-3 text-[18px] font-bold"><dt>{payment === "bank" ? "Za uplatu na račun" : pickup ? "Za plaćanje pri preuzimanju" : "Za plaćanje pouzećem"}</dt><dd className="text-right tabular-nums">{money(total, cur)}{shipping == null && <span className="block text-[12px] font-normal text-muted">+ dostava</span>}</dd></div>
         </dl>
         <p className="text-[12.5px] text-muted">
-          {cur === "RSD" ? "Za dostavu u Srbiji plaćate u dinarima." : `Za dostavu van Srbije plaćate u eurima. ${shop.shipping.byAgreementNote}`}
+          {cur === "RSD" ? "Za dostavu u Srbiji plaćate u dinarima." : `Za dostavu van Srbije plaćate u eurima.${pickup ? "" : ` ${shop.shipping.byAgreementNote}`}`}
         </p>
         {error && <p role="alert" className="rounded-[3px] bg-danger/10 p-3 text-[14px] text-danger">{error}</p>}
         <button disabled={pending} className="btn btn-dark w-full py-3.5 text-[15px]">
           {pending ? "Šaljem narudžbu…" : "Potvrdi narudžbu"}
         </button>
-        <p className="text-[12.5px] text-muted">Klikom na dugme potvrđujete narudžbu s obavezom plaćanja pouzećem.</p>
+        <p className="text-[12.5px] text-muted">Klikom na dugme potvrđujete narudžbu s obavezom plaćanja{payment === "bank" ? " uplatom na račun" : pickup ? " pri preuzimanju" : " pouzećem"}.</p>
       </aside>
     </form>
   );

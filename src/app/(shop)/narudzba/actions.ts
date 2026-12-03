@@ -20,6 +20,7 @@ export type OrderInput = {
   save: boolean;
   giftWrap?: boolean;
   pickup?: boolean;
+  payment?: "cod" | "bank";
   lines: { id: string; quantity: number }[];
 };
 
@@ -75,6 +76,7 @@ export async function placeOrder(input: OrderInput): Promise<OrderResult> {
   }
 
   const subtotal = Math.round(items.reduce((s, i) => s + i.price * i.quantity, 0) * 100) / 100;
+  const payment = input.payment === "bank" ? "bank" : "cod";
   const pickup = Boolean(input.pickup) && pickupAvailable(v.city, v.country);
   const shipping = pickup ? 0 : shippingFor(subtotal, currency);
   const gift_wrap = input.giftWrap ? giftWrapFor(currency) : null;
@@ -83,7 +85,7 @@ export async function placeOrder(input: OrderInput): Promise<OrderResult> {
 
   const { data: order, error: oErr } = await db
     .from("orders")
-    .insert({ ...v, note: v.note || null, user_id: session?.user.id ?? null, subtotal, shipping, gift_wrap, pickup, total, currency })
+    .insert({ ...v, note: v.note || null, user_id: session?.user.id ?? null, subtotal, shipping, gift_wrap, pickup, payment, total, currency })
     .select("*")
     .single();
   if (oErr || !order) return { ok: false, error: "Narudžba nije poslana, pokušajte ponovo." };
@@ -102,7 +104,7 @@ export async function placeOrder(input: OrderInput): Promise<OrderResult> {
   }
 
   try {
-    await sendOrderEmails({ ...(order as Order), subtotal, shipping, gift_wrap, pickup, total }, items);
+    await sendOrderEmails({ ...(order as Order), subtotal, shipping, gift_wrap, pickup, payment, total }, items);
   } catch (e) {
     console.error("order email", e);
   }
