@@ -78,7 +78,7 @@ export async function placeOrder(input: OrderInput): Promise<OrderResult> {
   const subtotal = Math.round(items.reduce((s, i) => s + i.price * i.quantity, 0) * 100) / 100;
   const payment = input.payment === "bank" ? "bank" : "cod";
   const pickup = Boolean(input.pickup) && pickupAvailable(v.city, v.country);
-  const shipping = pickup ? 0 : shippingFor(subtotal, currency);
+  const shipping = pickup ? 0 : shippingFor(subtotal, currency, v.country);
   const gift_wrap = input.giftWrap ? giftWrapFor(currency) : null;
   const total = Math.round((subtotal + (shipping ?? 0) + (gift_wrap ?? 0)) * 100) / 100;
   const session = await getSession();

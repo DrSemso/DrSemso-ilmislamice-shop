@@ -76,6 +76,7 @@ export function CartView() {
         <div className="space-y-3 border-t border-line pt-4 text-[14px]">
           <ul className="list-disc space-y-1 pl-5">
             <li>{shop.deliveryInfo.shipping}</li>
+            {shop.deliveryInfo.extra.map((t) => <li key={t}>{t}</li>)}
           </ul>
           <div>
             <p className="font-semibold">{shop.pickup.label}:</p>
