@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { adminOrder } from "@/lib/admin-data";
-import { date, money, shippingLabel } from "@/lib/format";
+import { date, money, pickupLabel, shippingLabel } from "@/lib/format";
 import { StatusPill } from "@/components/admin/order-table";
 import { OrderStatusForm } from "@/components/admin/order-status-form";
 
@@ -31,9 +31,9 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                     <td className="w-28 py-2.5 text-right font-semibold tabular-nums">{money(Number(i.price) * i.quantity, order.currency)}</td>
                   </tr>
                 ))}
-                <tr><td className="py-2.5 text-muted" colSpan={2}>Dostava</td><td className="py-2.5 text-right tabular-nums">{order.pickup ? "📍 Lično preuzimanje" : shippingLabel(order.shipping == null ? null : Number(order.shipping), order.currency)}</td></tr>
+                <tr><td className="py-2.5 text-muted" colSpan={2}>Dostava</td><td className="py-2.5 text-right tabular-nums">{order.pickup ? `📍 ${pickupLabel(order.city, order.country)}` : shippingLabel(order.shipping == null ? null : Number(order.shipping), order.currency)}</td></tr>
                 {order.gift_wrap ? <tr className="font-semibold text-accent"><td className="py-2.5" colSpan={2}>🎁 Zapakovati kao poklon</td><td className="py-2.5 text-right tabular-nums">{money(Number(order.gift_wrap), order.currency)}</td></tr> : null}
-                <tr className="text-[16px] font-bold"><td className="py-3" colSpan={2}>{order.shipping == null ? "Naplatiti pouzećem (+ dogovorena dostava)" : "Naplatiti pouzećem"}</td><td className="py-3 text-right tabular-nums">{money(Number(order.total), order.currency)}</td></tr>
+                <tr className="text-[16px] font-bold"><td className="py-3" colSpan={2}>{order.payment === "bank" ? "🏦 Uplata na račun (provjeriti uplatu)" : order.shipping == null ? "Naplatiti pouzećem (+ dogovorena dostava)" : "Naplatiti pouzećem"}</td><td className="py-3 text-right tabular-nums">{money(Number(order.total), order.currency)}</td></tr>
               </tbody>
             </table>
           </section>

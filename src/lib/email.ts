@@ -1,6 +1,6 @@
 import "server-only";
 import { shop } from "@/shop.config";
-import { money, date, shippingLabel } from "./format";
+import { money, date, pickupLabel, shippingLabel } from "./format";
 import { SITE_URL } from "./env";
 import type { Order, OrderItem } from "./types";
 
@@ -53,9 +53,15 @@ function itemsTable(order: Order, items: Pick<OrderItem, "title" | "price" | "qu
     )
     .join("");
   return `<table width="100%" cellpadding="0" cellspacing="0" style="font-size:14px">${rows}
-<tr><td style="padding:8px 0;color:#6b6b6b">Dostava</td><td style="padding:8px 0;text-align:right;color:#6b6b6b">${order.pickup ? shop.pickup.label : shippingLabel(order.shipping == null ? null : Number(order.shipping), order.currency)}</td></tr>
+<tr><td style="padding:8px 0;color:#6b6b6b">Dostava</td><td style="padding:8px 0;text-align:right;color:#6b6b6b">${order.pickup ? pickupLabel(order.city, order.country) : shippingLabel(order.shipping == null ? null : Number(order.shipping), order.currency)}</td></tr>
 ${order.gift_wrap ? `<tr><td style="padding:8px 0;color:#6b6b6b">Poklon pakovanje</td><td style="padding:8px 0;text-align:right;color:#6b6b6b">${money(Number(order.gift_wrap), order.currency)}</td></tr>` : ""}
-<tr><td style="padding:8px 0;font-weight:bold">Ukupno za plaćanje pouzećem</td><td style="padding:8px 0;text-align:right;font-weight:bold">${money(order.total, order.currency)}${order.shipping == null ? " + dostava" : ""}</td></tr></table>${order.shipping == null ? `<p style="color:#6b6b6b;font-size:14px">${shop.shipping.byAgreementNote}</p>` : ""}`;
+<tr><td style="padding:8px 0;font-weight:bold">${order.payment === "bank" ? "Ukupno za uplatu na račun" : "Ukupno za plaćanje pouzećem"}</td><td style="padding:8px 0;text-align:right;font-weight:bold">${money(order.total, order.currency)}${order.shipping == null ? " + dostava" : ""}</td></tr></table>${order.shipping == null ? `<p style="color:#6b6b6b;font-size:14px">${shop.shipping.byAgreementNote}</p>` : ""}`;
+}
+
+function bank(order: Order) {
+  if (order.payment !== "bank") return "";
+  const b = shop.bankTransfer;
+  return `<p style="font-size:14px;line-height:1.6;margin:20px 0 0;padding:12px;background:#f4f1ea"><b>${b.label}</b><br>Račun: <b>${b.account}</b><br>Primalac: ${esc(b.holder)}, ${esc(b.city)}<br>Svrha uplate: narudžba #${order.number}</p>`;
 }
 
 function address(order: Order) {
@@ -65,13 +71,13 @@ function address(order: Order) {
 export async function sendOrderEmails(order: Order, items: Pick<OrderItem, "title" | "price" | "quantity">[]) {
   const customer = layout(
     `Hvala, narudžba #${order.number} je primljena`,
-    `<p style="font-size:15px;line-height:1.6">Poštovani/a ${esc(order.full_name.split(" ")[0])}, primili smo Vašu narudžbu od ${date(order.created_at)}. Javit ćemo Vam se kad paket pošaljemo. Iznos plaćate kuriru pri preuzimanju.</p>
-${itemsTable(order, items)}${address(order)}
+    `<p style="font-size:15px;line-height:1.6">Poštovani/a ${esc(order.full_name.split(" ")[0])}, primili smo Vašu narudžbu od ${date(order.created_at)}. ${order.payment === "bank" ? "Knjige šaljemo kad uplata stigne na račun (podaci su ispod)." : "Javit ćemo Vam se kad paket pošaljemo. Iznos plaćate kuriru pri preuzimanju."}</p>
+${itemsTable(order, items)}${bank(order)}${address(order)}
 <p style="font-size:14px;margin-top:24px">Status narudžbe možete pratiti na <a href="${SITE_URL}/nalog" style="color:#a87b45">Moj račun</a>, prijavom s ovom e-mail adresom.</p>`,
   );
   const owner = layout(
     `Nova narudžba #${order.number}`,
-    `<p style="font-size:15px">${esc(order.full_name)} · ${esc(order.email)} · ${esc(order.phone)}</p>${itemsTable(order, items)}${address(order)}
+    `<p style="font-size:15px">${esc(order.full_name)} · ${esc(order.email)} · ${esc(order.phone)}</p>${itemsTable(order, items)}${bank(order)}${address(order)}
 <p style="margin-top:24px"><a href="${SITE_URL}/admin/narudzbe/${order.id}" style="background:#171614;color:#fff;padding:10px 16px;text-decoration:none;font-size:14px">Otvori u admin panelu</a></p>`,
   );
   await Promise.all([

@@ -11,11 +11,20 @@ export function convert(base: number, cur: Currency) {
 
 const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "dj").toLowerCase().replace(/[^a-z]+/g, " ").trim();
 
-/** Personal pickup is offered when the city (any case/diacritics, e.g. "novi pazar") is a pickup city in the home country. */
-export function pickupAvailable(city: string, country: string) {
-  if (country !== shop.currency.homeCountry) return false;
+/** The pickup place for a city (any case/diacritics, e.g. "novi pazar") in that country, or null when pickup isn't offered there. */
+export function pickupPlace(city: string, country: string) {
   const c = norm(city);
-  return shop.pickup.cities.some((p) => norm(p) === c);
+  return shop.pickup.places.find((p) => p.country === country && [p.city, ...(p.aliases ?? [])].some((n) => norm(n) === c)) ?? null;
+}
+
+export function pickupAvailable(city: string, country: string) {
+  return pickupPlace(city, country) != null;
+}
+
+/** "Lično preuzimanje" plus the fee when pickup there isn't free (e.g. Skoplje: 60 mkd po knjizi). */
+export function pickupLabel(city: string, country: string) {
+  const fee = pickupPlace(city, country)?.fee;
+  return fee && fee !== "besplatno" ? `${shop.pickup.label} (${fee})` : shop.pickup.label;
 }
 
 /** Orders shipped to the home country are charged in dinars, everywhere else in euros. */

@@ -1,11 +1,13 @@
 "use client";
 
+import { shop } from "@/shop.config";
 import Link from "next/link";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import { useCart } from "./cart";
 import { BookCover } from "./book-cover";
 import { convert, shippingFor, shippingLabel } from "@/lib/format";
 import { ByCur, Dual, Price } from "./price";
+import { BankDetails } from "./bank-details";
 import { FreeShippingBar } from "./free-shipping-bar";
 
 export function CartView() {
@@ -71,7 +73,22 @@ export function CartView() {
           <div className="flex justify-between"><dt>Dostava</dt><dd className="tabular-nums"><ByCur rsd={shippingLabel(ship.RSD, "RSD")} eur={shippingLabel(ship.EUR, "EUR")} /></dd></div>
           <div className="flex justify-between border-t border-line pt-3 text-[18px] font-bold"><dt>Ukupno</dt><dd className="text-right tabular-nums"><Dual rsd={sub.RSD + (ship.RSD ?? 0)} eur={sub.EUR + (ship.EUR ?? 0)} /><ByCur rsd={ship.RSD == null ? <span className="block text-[12px] font-normal text-muted">+ dostava</span> : null} eur={ship.EUR == null ? <span className="block text-[12px] font-normal text-muted">+ dostava</span> : null} /></dd></div>
         </dl>
-        <p className="text-[13px] text-muted">Plaćanje pouzećem: iznos plaćate kuriru kad paket stigne.</p>
+        <div className="space-y-3 border-t border-line pt-4 text-[14px]">
+          <ul className="list-disc space-y-1 pl-5">
+            <li>{shop.deliveryInfo.shipping}</li>
+          </ul>
+          <div>
+            <p className="font-semibold">{shop.pickup.label}:</p>
+            <ul className="mt-1 list-disc space-y-1 pl-5">
+              {shop.pickup.places.map((p) => <li key={p.city}>{p.city} ({p.fee})</li>)}
+            </ul>
+          </div>
+        </div>
+        <div className="space-y-2 border-t border-line pt-4 text-[14px]">
+          <p><span className="font-semibold">Plaćanje pouzećem:</span> <span className="text-muted">iznos plaćate kuriru kad paket stigne.</span></p>
+          <p className="font-semibold">Ili uplatom na račun:</p>
+          <BankDetails />
+        </div>
         <Link href="/narudzba" className="btn btn-dark w-full py-3.5 text-[15px]">Nastavi na narudžbu</Link>
       </aside>
     </div>

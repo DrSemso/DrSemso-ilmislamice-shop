@@ -39,9 +39,25 @@ export const shop = {
   // Optional gift wrapping at checkout, priced per currency (in that currency's own units).
   // Customers in these cities (Serbia) can pick their books up in person, without shipping.
   pickup: {
-    cities: ["Novi Pazar", "Tutin"],
+    places: [
+      { city: "Novi Pazar", country: "Srbija", fee: "besplatno" },
+      { city: "Tutin", country: "Srbija", fee: "besplatno" },
+      { city: "Rožaje", country: "Crna Gora", fee: "besplatno" },
+      { city: "Skoplje", aliases: ["Skopje"], country: "Makedonija", fee: "60 mkd po knjizi" },
+    ] as { city: string; aliases?: string[]; country: string; fee: string }[],
     label: "Lično preuzimanje",
     text: "Knjige preuzimate lično, bez poštarine. Javićemo vam se telefonom da dogovorimo preuzimanje.",
+  },
+  // Shown in the cart and at checkout for customers who prefer to pay to the bank account instead of cash on delivery.
+  bankTransfer: {
+    label: "Uplata na račun",
+    account: "200-0000121651300-86",
+    holder: "Dino Gusinac",
+    city: "Novi Pazar",
+  },
+  // Delivery and pickup summary shown in the cart overview.
+  deliveryInfo: {
+    shipping: "Dostava za Srbiju 600 din. (cijena dostave za druge zemlje se razlikuje)",
   },
   giftWrap: {
     RSD: 400,
