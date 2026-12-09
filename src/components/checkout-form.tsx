@@ -26,7 +26,11 @@ export function CheckoutForm({ defaults, loggedIn }: { defaults: Defaults; logge
   const [wantsPickup, setWantsPickup] = useState(true);
   const place = pickupPlace(city, country);
   const canPickup = place != null;
-  const [payment, setPayment] = useState<"cod" | "bank">("cod");
+  const [paymentChoice, setPayment] = useState<"cod" | "bank" | "ria">("cod");
+  // Žiro račun is for Serbia, Ria/MoneyGram for everyone else: fall back to pouzeće when the country no longer fits.
+  const prepay = cur === "RSD" ? "bank" : "ria";
+  const payment = paymentChoice === "cod" || paymentChoice === prepay ? paymentChoice : "cod";
+  const prepaid = payment !== "cod";
   const pickup = canPickup && wantsPickup;
   const shipping = pickup ? 0 : shippingFor(subtotal, cur, country);
   const [gift, setGift] = useState(false);
@@ -65,7 +69,7 @@ export function CheckoutForm({ defaults, loggedIn }: { defaults: Defaults; logge
       const res = await placeOrder(input);
       if (res.ok) {
         clear();
-        router.push(`/narudzba/hvala?broj=${res.number}${payment === "bank" ? "&uplata=1" : ""}`);
+        router.push(`/narudzba/hvala?broj=${res.number}${prepaid ? `&uplata=${payment}` : ""}`);
         return;
       }
       setError(res.error);
@@ -164,12 +168,16 @@ export function CheckoutForm({ defaults, loggedIn }: { defaults: Defaults; logge
                 <span className="block text-[14px] text-muted">{pickup ? "Iznos plaćate gotovinom kad preuzmete knjige." : "Iznos plaćate kuriru gotovinom kad paket stigne."}</span>
               </span>
             </label>
-            <label className={`flex cursor-pointer items-start gap-3 rounded-[3px] border bg-card p-4 transition ${payment === "bank" ? "border-ink" : "border-line hover:border-ink/40"}`}>
-              <input type="radio" name="payment" checked={payment === "bank"} onChange={() => setPayment("bank")} className="mt-1 accent-[var(--ink)]" />
+            <label className={`flex cursor-pointer items-start gap-3 rounded-[3px] border bg-card p-4 transition ${prepaid ? "border-ink" : "border-line hover:border-ink/40"}`}>
+              <input type="radio" name="payment" checked={prepaid} onChange={() => setPayment(prepay)} className="mt-1 accent-[var(--ink)]" />
               <span>
-                <span className="font-semibold">{shop.bankTransfer.label}</span>
-                <span className="block text-[14px] text-muted">Uplatite iznos na račun, a knjige šaljemo kad uplata stigne. Kao svrhu uplate upišite broj narudžbe.</span>
-                {payment === "bank" && <BankDetails className="mt-3" />}
+                <span className="font-semibold">{prepay === "bank" ? shop.bankTransfer.label : shop.moneyTransfer.label}</span>
+                <span className="block text-[14px] text-muted">
+                  {prepay === "bank"
+                    ? "Uplatite iznos na žiro račun, a knjige šaljemo kad uplata stigne. Kao svrhu uplate upišite broj narudžbe."
+                    : "Pošaljite iznos preko Ria ili MoneyGram na ime ispod, a knjige šaljemo kad novac stigne. Kod slanja navedite broj narudžbe."}
+                </span>
+                {prepaid && <BankDetails kind={prepay} className="mt-3" />}
               </span>
             </label>
           </div>
@@ -194,7 +202,7 @@ export function CheckoutForm({ defaults, loggedIn }: { defaults: Defaults; logge
           <div className="flex justify-between"><dt>Knjige</dt><dd className="tabular-nums">{money(subtotal, cur)}</dd></div>
           <div className="flex justify-between"><dt>Dostava</dt><dd className="tabular-nums">{pickup ? pickupLabel(city, country) : shippingLabel(shipping, cur)}</dd></div>
           {gift && <div className="flex justify-between"><dt>Poklon pakovanje</dt><dd className="tabular-nums">{money(giftPrice, cur)}</dd></div>}
-          <div className="flex justify-between border-t border-line pt-3 text-[18px] font-bold"><dt>{payment === "bank" ? "Za uplatu na račun" : pickup ? "Za plaćanje pri preuzimanju" : "Za plaćanje pouzećem"}</dt><dd className="text-right tabular-nums">{money(total, cur)}{shipping == null && <span className="block text-[12px] font-normal text-muted">+ dostava</span>}</dd></div>
+          <div className="flex justify-between border-t border-line pt-3 text-[18px] font-bold"><dt>{payment === "bank" ? "Za uplatu na račun" : payment === "ria" ? "Za uplatu (Ria / MoneyGram)" : pickup ? "Za plaćanje pri preuzimanju" : "Za plaćanje pouzećem"}</dt><dd className="text-right tabular-nums">{money(total, cur)}{shipping == null && <span className="block text-[12px] font-normal text-muted">+ dostava</span>}</dd></div>
         </dl>
         <p className="text-[12.5px] text-muted">
           {cur === "RSD" ? "Za dostavu u Srbiji plaćate u dinarima." : `Za dostavu van Srbije plaćate u eurima.${shipping == null ? ` ${shop.shipping.byAgreementNote}` : ""}`}
@@ -203,7 +211,7 @@ export function CheckoutForm({ defaults, loggedIn }: { defaults: Defaults; logge
         <button disabled={pending} className="btn btn-dark w-full py-3.5 text-[15px]">
           {pending ? "Šaljem narudžbu…" : "Potvrdi narudžbu"}
         </button>
-        <p className="text-[12.5px] text-muted">Klikom na dugme potvrđujete narudžbu s obavezom plaćanja{payment === "bank" ? " uplatom na račun" : pickup ? " pri preuzimanju" : " pouzećem"}.</p>
+        <p className="text-[12.5px] text-muted">Klikom na dugme potvrđujete narudžbu s obavezom plaćanja{payment === "bank" ? " uplatom na račun" : payment === "ria" ? " uplatom preko Ria ili MoneyGram" : pickup ? " pri preuzimanju" : " pouzećem"}.</p>
       </aside>
     </form>
   );

@@ -87,8 +87,10 @@ export function CartView() {
         </div>
         <div className="space-y-2 border-t border-line pt-4 text-[14px]">
           <p><span className="font-semibold">Plaćanje pouzećem:</span> <span className="text-muted">iznos plaćate kuriru kad paket stigne.</span></p>
-          <p className="font-semibold">Ili uplatom na račun:</p>
+          <p className="font-semibold">{shop.bankTransfer.label} <span className="font-normal text-muted">({shop.bankTransfer.note}):</span></p>
           <BankDetails />
+          <p className="pt-1 font-semibold">{shop.moneyTransfer.label} <span className="font-normal text-muted">({shop.moneyTransfer.note}):</span></p>
+          <BankDetails kind="ria" />
         </div>
         <Link href="/narudzba" className="btn btn-dark w-full py-3.5 text-[15px]">Nastavi na narudžbu</Link>
       </aside>
