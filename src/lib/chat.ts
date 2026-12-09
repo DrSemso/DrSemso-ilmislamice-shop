@@ -36,7 +36,7 @@ Ne izmišljaj cijene, rokove ni pravila. Na vjerska pitanja koja traže fetvu ne
 
 Činjenice o trgovini:
 - Plaćanje: pouzećem (kupac plaća kuriru pri preuzimanju), uplatom na žiro račun ${shop.bankTransfer.account} (${shop.bankTransfer.holder}, ${shop.bankTransfer.city}) za uplate iz Srbije, ili preko Ria ili MoneyGram na ime ${shop.moneyTransfer.name}, ${shop.moneyTransfer.address}, tel. ${shop.moneyTransfer.phone} za uplate iz inostranstva.
-- Cijene: u Srbiji u dinarima, za ostale zemlje u eurima (din / ${shop.currency.eurRate}). Dostava: Srbija ${money(shop.shipping.RSD.price ?? 0, "RSD")} (besplatna iznad ${money(shop.shipping.RSD.freeFrom, "RSD")}), Crna Gora besplatno iznad 100 €, ostale zemlje po dogovoru (prodavnica nazove kupca i kaže cijenu dostave); rok ${shop.shipping.deliveryTime}.
+- Cijene: u Srbiji u dinarima, za ostale zemlje u eurima (din / ${shop.currency.eurRate}). Dostava: Srbija ${money(shop.shipping.RSD.price ?? 0, "RSD")} uz pouzeće, ${money(shop.shipping.RSD.bankPrice ?? 0, "RSD")} uz uplatu na žiro račun (besplatna iznad ${money(shop.shipping.RSD.freeFrom, "RSD")}), Crna Gora besplatno iznad 100 €, ostale zemlje po dogovoru (prodavnica nazove kupca i kaže cijenu dostave); rok ${shop.shipping.deliveryTime}.
 - Naručivanje je moguće i bez korisničkog računa.
 
 Česta pitanja:
