@@ -17,6 +17,7 @@ export const shop = {
     eurPrices: {
       250: 2, 350: 3, 700: 6, 800: 7, 900: 7.5, 1500: 13, 1900: 16, 3500: 30, 4200: 35,
       8800: 75, 9400: 80, 10000: 85, 10600: 90, 11800: 100, 14000: 120, 15000: 130,
+      400: 3.5, 450: 4, 500: 4.5, 650: 5.5, 750: 6.5, 1000: 8.5, 1050: 9, 1100: 9.5, 2000: 17, 3300: 28, 8200: 70, 17500: 150,
     } as Record<number, number>,
     homeCountry: "Srbija", // orders shipped here are charged in dinars, all other countries in euros
   },
@@ -32,6 +33,8 @@ export const shop = {
     // price null = "po dogovoru": the shop calls the customer with the shipping cost (depends on where they order from).
     RSD: { price: 600 as number | null, freeFrom: 7000 },
     EUR: { price: null as number | null, freeFrom: 0 },
+    // Free shipping above this order subtotal (in that country's currency, i.e. euros outside Serbia).
+    freeByCountry: { "Crna Gora": 100 } as Record<string, number>,
     byAgreementNote: "Cijenu dostave van Srbije javljamo Vam telefonom prije slanja, zavisi od toga gdje šaljemo.",
     countries: ["Srbija", "Bosna i Hercegovina", "Crna Gora", "Hrvatska", "Kosovo", "Makedonija", "Slovenija", "Austrija", "Njemačka", "Švicarska", "Belgija", "Holandija", "Italija", "Luksemburg", "Francuska", "Danska", "Norveška", "Švedska", "Finska", "Rusija", "Kanada", "Australija", "Drugo"],
     deliveryTime: "2 do 5 radnih dana",
@@ -50,14 +53,24 @@ export const shop = {
   },
   // Shown in the cart and at checkout for customers who prefer to pay to the bank account instead of cash on delivery.
   bankTransfer: {
-    label: "Uplata na račun",
+    label: "Uplata na žiro račun",
+    note: "za uplate iz Srbije",
     account: "200-0000121651300-86",
     holder: "Dino Gusinac",
     city: "Novi Pazar",
   },
+  // Money transfer for customers outside Serbia.
+  moneyTransfer: {
+    label: "Uplata preko Ria ili MoneyGram",
+    note: "za uplate iz inostranstva",
+    name: "Dino Gusinac",
+    address: "Novi Pazar 36300, Srbija",
+    phone: "+381 63 834 37 38",
+  },
   // Delivery and pickup summary shown in the cart overview.
   deliveryInfo: {
     shipping: "Dostava za Srbiju 600 din. (cijena dostave za druge zemlje se razlikuje)",
+    extra: ["Besplatna dostava za Crnu Goru iznad 100 €"],
   },
   giftWrap: {
     RSD: 400,
@@ -96,7 +109,7 @@ export const shop = {
     },
     {
       q: "Kako se plaća?",
-      a: "Isključivo pouzećem: iznos plaćate kuriru kad vam paket stigne.",
+      a: "• Pouzećem: iznos plaćate kuriru kad vam paket stigne.\n\n• Uplatom na žiro račun (za uplate iz Srbije):\nDino Gusinac, Novi Pazar\n200-0000121651300-86\n\n• Uplata preko Ria ili MoneyGram (za uplate iz inostranstva):\nDino Gusinac\nNovi Pazar 36300\nSrbija\n+381 63 834 37 38",
     },
     {
       q: "Koliko traje dostava?",
@@ -104,7 +117,7 @@ export const shop = {
     },
     {
       q: "Koliko košta dostava?",
-      a: "U Srbiji dostava košta 600 din, a iznad 7.000 din je besplatna. Za ostale zemlje cijena dostave je po dogovoru: nakon narudžbe Vas zovemo i kažemo koliko košta, zavisi odakle naručujete.",
+      a: "U Srbiji dostava košta 600 din, a iznad 7.000 din je besplatna. U Crnu Goru dostava je besplatna iznad 100 €. Za ostale zemlje cijena dostave je po dogovoru: nakon narudžbe Vas zovemo i kažemo koliko košta, zavisi odakle naručujete.",
     },
     {
       q: "Da li dostavljate u moju zemlju?",

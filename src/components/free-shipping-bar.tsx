@@ -3,9 +3,9 @@ import { money, type Currency } from "@/lib/format";
 import { shop } from "@/shop.config";
 
 /** Progress towards free shipping for a subtotal already in `cur`. Renders nothing where there is no free-shipping threshold. */
-export function FreeShippingBar({ subtotal, cur }: { subtotal: number; cur: Currency }) {
-  const from = shop.shipping[cur].freeFrom;
-  if (!from || shop.shipping[cur].price == null) return null;
+export function FreeShippingBar({ subtotal, cur, from: countryFrom }: { subtotal: number; cur: Currency; from?: number }) {
+  const from = countryFrom ?? shop.shipping[cur].freeFrom;
+  if (!from || (countryFrom == null && shop.shipping[cur].price == null)) return null;
   const left = Math.max(0, from - subtotal);
   const pct = Math.min(100, Math.round((subtotal / from) * 100));
   return (

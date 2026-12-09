@@ -42,7 +42,7 @@ export function Footer() {
       <div className="border-t border-white/10">
         <div className="container-x flex flex-wrap justify-between gap-2 py-5 text-[12.5px] text-on-dark/55">
           <span>© {new Date().getFullYear()} {shop.name}</span>
-          <span>Plaćanje isključivo pouzećem</span>
+          <span>Plaćanje pouzećem ili uplatom</span>
         </div>
       </div>
     </footer>

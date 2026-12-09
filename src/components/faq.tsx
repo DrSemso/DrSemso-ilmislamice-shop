@@ -9,7 +9,7 @@ export function Faq({ items }: { items: readonly { q: string; a: string }[] }) {
             {f.q}
             <Plus size={18} className="shrink-0 text-muted transition group-open:rotate-45" />
           </summary>
-          <p className="pb-5 pr-8 text-[15px] leading-relaxed text-ink/75">{f.a}</p>
+          <p className="whitespace-pre-line pb-5 pr-8 text-[15px] leading-relaxed text-ink/75">{f.a}</p>
         </details>
       ))}
     </div>

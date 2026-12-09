@@ -16,12 +16,12 @@ export default async function Page({ searchParams }: { searchParams: SP }) {
       {broj && <p className="mt-3 text-[17px]">Broj narudžbe: <b className="tabular-nums">#{broj}</b></p>}
       <p className="mx-auto mt-5 max-w-[52ch] text-ink/75">
         {uplata
-          ? "Potvrdu smo poslali na Vaš e-mail. Knjige šaljemo kad uplata stigne na račun."
+          ? "Potvrdu smo poslali na Vaš e-mail. Knjige šaljemo kad uplata stigne."
           : `Potvrdu smo poslali na Vaš e-mail. Paket šaljemo kurirskom službom (${shop.shipping.deliveryTime}), a iznos plaćate kuriru pri preuzimanju.`}
       </p>
       {uplata && (
         <div className="mx-auto mt-6 max-w-[360px] text-left">
-          <BankDetails />
+          <BankDetails kind={uplata === "ria" ? "ria" : "bank"} />
           {broj && <p className="mt-2 text-[14px] text-muted">Svrha uplate: narudžba #{broj}</p>}
         </div>
       )}
