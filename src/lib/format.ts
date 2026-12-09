@@ -52,13 +52,14 @@ export function discountPercent(price: number, compareAt: number | null) {
 }
 
 /** Shipping for a subtotal that is already in `cur`. null = price by agreement (shop calls the customer). */
-export function shippingFor(subtotal: number, cur: Currency, country?: string): number | null {
+export function shippingFor(subtotal: number, cur: Currency, country?: string, payment?: string): number | null {
   const rule = shop.shipping[cur];
   if (subtotal <= 0) return 0;
   const countryFree = country ? shop.shipping.freeByCountry[country] : undefined;
   if (countryFree && subtotal >= countryFree) return 0;
   if (rule.price == null) return null;
   if (rule.freeFrom && subtotal >= rule.freeFrom) return 0;
+  if (payment === "bank" && rule.bankPrice != null) return rule.bankPrice;
   return rule.price;
 }
 

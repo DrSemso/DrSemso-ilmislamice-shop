@@ -32,7 +32,7 @@ export function CheckoutForm({ defaults, loggedIn }: { defaults: Defaults; logge
   const payment = paymentChoice === "cod" || paymentChoice === prepay ? paymentChoice : "cod";
   const prepaid = payment !== "cod";
   const pickup = canPickup && wantsPickup;
-  const shipping = pickup ? 0 : shippingFor(subtotal, cur, country);
+  const shipping = pickup ? 0 : shippingFor(subtotal, cur, country, payment);
   const [gift, setGift] = useState(false);
   const giftPrice = gift ? giftWrapFor(cur) : 0;
   const total = subtotal + (shipping ?? 0) + giftPrice;
@@ -140,7 +140,7 @@ export function CheckoutForm({ defaults, loggedIn }: { defaults: Defaults; logge
             <label className={`flex cursor-pointer items-start gap-3 rounded-[3px] border bg-card p-4 transition ${!pickup ? "border-ink" : "border-line hover:border-ink/40"}`}>
               <input type="radio" name="delivery" checked={!pickup} onChange={() => setWantsPickup(false)} className="mt-1 accent-[var(--ink)]" />
               <span className="flex-1">
-                <span className="flex flex-wrap justify-between gap-2 font-semibold"><span>Dostava kurirom na adresu</span><span className="tabular-nums">{shippingLabel(shippingFor(subtotal, cur, country), cur)}</span></span>
+                <span className="flex flex-wrap justify-between gap-2 font-semibold"><span>Dostava kurirom na adresu</span><span className="tabular-nums">{shippingLabel(shippingFor(subtotal, cur, country, payment), cur)}</span></span>
               </span>
             </label>
           </fieldset>
@@ -174,7 +174,7 @@ export function CheckoutForm({ defaults, loggedIn }: { defaults: Defaults; logge
                 <span className="font-semibold">{prepay === "bank" ? shop.bankTransfer.label : shop.moneyTransfer.label}</span>
                 <span className="block text-[14px] text-muted">
                   {prepay === "bank"
-                    ? "Uplatite iznos na žiro račun, a knjige šaljemo kad uplata stigne. Kao svrhu uplate upišite broj narudžbe."
+                    ? `Uplatite iznos na žiro račun, a knjige šaljemo kad uplata stigne. Dostava je tada ${money(shop.shipping.RSD.bankPrice ?? 0, "RSD")}. Kao svrhu uplate upišite broj narudžbe.`
                     : "Pošaljite iznos preko Ria ili MoneyGram na ime ispod, a knjige šaljemo kad novac stigne. Kod slanja navedite broj narudžbe."}
                 </span>
                 {prepaid && <BankDetails kind={prepay} className="mt-3" />}

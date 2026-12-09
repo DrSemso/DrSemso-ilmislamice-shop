@@ -31,8 +31,8 @@ export const shop = {
   shipping: {
     // Courier price per currency, in that currency's own units. freeFrom: free shipping above this subtotal; 0 disables.
     // price null = "po dogovoru": the shop calls the customer with the shipping cost (depends on where they order from).
-    RSD: { price: 600 as number | null, freeFrom: 7000 },
-    EUR: { price: null as number | null, freeFrom: 0 },
+    RSD: { price: 600 as number | null, freeFrom: 7000, bankPrice: 370 }, // bankPrice: courier price when paid to the bank account (not pouzeće)
+    EUR: { price: null as number | null, freeFrom: 0, bankPrice: null as number | null },
     // Free shipping above this order subtotal (in that country's currency, i.e. euros outside Serbia).
     freeByCountry: { "Crna Gora": 100 } as Record<string, number>,
     byAgreementNote: "Cijenu dostave van Srbije javljamo Vam telefonom prije slanja, zavisi od toga gdje šaljemo.",
@@ -69,7 +69,7 @@ export const shop = {
   },
   // Delivery and pickup summary shown in the cart overview.
   deliveryInfo: {
-    shipping: "Dostava za Srbiju 600 din. (cijena dostave za druge zemlje se razlikuje)",
+    shipping: "Dostava za Srbiju 600 din. pouzećem, a 370 din uz uplatu na žiro račun (cijena dostave za druge zemlje se razlikuje)",
     extra: ["Besplatna dostava za Crnu Goru iznad 100 €"],
   },
   giftWrap: {
@@ -117,7 +117,7 @@ export const shop = {
     },
     {
       q: "Koliko košta dostava?",
-      a: "U Srbiji dostava košta 600 din, a iznad 7.000 din je besplatna. U Crnu Goru dostava je besplatna iznad 100 €. Za ostale zemlje cijena dostave je po dogovoru: nakon narudžbe Vas zovemo i kažemo koliko košta, zavisi odakle naručujete.",
+      a: "U Srbiji dostava košta 600 din uz plaćanje pouzećem, a 370 din uz uplatu na žiro račun. Iznad 7.000 din dostava je besplatna. U Crnu Goru dostava je besplatna iznad 100 €. Za ostale zemlje cijena dostave je po dogovoru: nakon narudžbe Vas zovemo i kažemo koliko košta, zavisi odakle naručujete.",
     },
     {
       q: "Da li dostavljate u moju zemlju?",
