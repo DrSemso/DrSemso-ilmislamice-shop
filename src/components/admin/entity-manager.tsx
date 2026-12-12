@@ -63,6 +63,12 @@ function EntityForm({ kind, row, parents, save }: { kind: Props["kind"]; row?: E
           Poznat autor (prikazuje se na vrhu stranice Autori)
         </label>
       )}
+      {kind === "publishers" && (
+        <label className="flex items-center gap-2 text-[14px] sm:col-span-2">
+          <input type="checkbox" name="is_featured" defaultChecked={row?.featured} className="h-4 w-4 accent-[var(--accent)]" />
+          Poznat izdavač (prikazuje se na vrhu stranice Izdavači)
+        </label>
+      )}
       {kind === "categories" && (
         <div>
           <label htmlFor={`e-sort-${id}`} className="label">Redoslijed (manji broj ide prije)</label>

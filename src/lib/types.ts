@@ -13,6 +13,7 @@ export type Publisher = {
   slug: string;
   description: string | null;
   logo_url: string | null;
+  is_featured?: boolean;
 };
 
 export type Author = {

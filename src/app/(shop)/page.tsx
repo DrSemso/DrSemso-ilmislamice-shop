@@ -47,7 +47,7 @@ export default async function Home() {
             </div>
             <Link href="/dostava-i-placanje" className="mt-6 inline-flex items-center gap-2 text-[14px] font-medium text-ink/70 transition hover:text-accent">
               <Globe size={16} className="text-accent" />
-              Dostava širom svijeta · plaćanje pouzećem
+              Dostava širom svijeta, plaćanje pouzećem, preko žiro računa ili preko Ria i MoneyGram
             </Link>
           </div>
           {/* Mobile: a faint watermark behind the text (keeps the hero short). Desktop: the full emblem with books. */}
