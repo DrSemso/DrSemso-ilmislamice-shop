@@ -79,7 +79,6 @@ export const shop = {
     text: "Knjige zapakujemo u poklon papir, spremne za darivanje.",
   },
   announcements: [
-    "Plaćanje pouzećem, plaćate kad knjiga stigne",
     "Dostava širom svijeta",
     "Besplatna dostava u Srbiji iznad 7.000 din",
   ],

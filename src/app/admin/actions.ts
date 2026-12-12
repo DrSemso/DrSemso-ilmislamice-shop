@@ -148,6 +148,7 @@ export async function saveEntity(table: Entity, _: FormState, f: FormData): Prom
     if (id && row.parent_id === id) return { ok: false, message: "Kategorija ne može biti sama sebi nadređena." };
   } else if (table === "publishers") {
     row.description = opt(f, "description");
+    row.is_featured = f.get("is_featured") === "on";
   } else {
     row.bio = opt(f, "description");
     row.is_featured = f.get("is_featured") === "on";
