@@ -8,7 +8,7 @@ export function convert(base: number, cur: Currency) {
   if (cur === "RSD") return base;
   const eur = shop.currency.eurPrices[base] ?? Math.round((base / shop.currency.eurRate) * 100) / 100;
   // Bosnia sees konvertibilne marke: exactly double the euro price (Fatih's rule).
-  return cur === "BAM" ? Math.round(eur * shop.currency.bamPerEur * 100) / 100 : eur;
+  return cur === "BAM" ? Math.round(eur * shop.currency.bamPerEur) : eur; // whole KM, no decimals
 }
 
 const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "dj").toLowerCase().replace(/[^a-z]+/g, " ").trim();
@@ -37,7 +37,7 @@ export function currencyForCountry(country: string): Currency {
 
 // Formatted by hand so server and browser always agree (1.800 din, 15,00 €), whatever locale data is installed.
 export function money(n: number, cur: Currency) {
-  const digits = cur === "RSD" ? 0 : 2;
+  const digits = cur === "EUR" ? 2 : 0;
   const [int, dec] = Math.abs(n).toFixed(digits).split(".");
   const num = `${n < 0 ? "−" : ""}${int.replace(/\B(?=(\d{3})+(?!\d))/g, ".")}${dec ? `,${dec}` : ""}`;
   return cur === "RSD" ? `${num} din` : cur === "BAM" ? `${num} KM` : `${num} €`;
