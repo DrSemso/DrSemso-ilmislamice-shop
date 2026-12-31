@@ -39,7 +39,7 @@ export const DEMO_ORDERS: Order[] = [
 
 const num = (p: Product): Product => ({ ...p, price: Number(p.price), compare_at_price: p.compare_at_price == null ? null : Number(p.compare_at_price) });
 
-export async function adminProducts(q?: string): Promise<Product[]> {
+export async function adminProducts(q?: string, draftsOnly = false): Promise<Product[]> {
   await requireAdmin();
   if (isDemo) {
     const list = (demo.products as unknown as Product[]).map((p) => ({
@@ -47,10 +47,11 @@ export async function adminProducts(q?: string): Promise<Product[]> {
       author: (demo.authors as Author[]).find((a) => a.id === p.author_id) ?? null,
       category: (demo.categories as Category[]).find((c) => c.id === p.category_id) ?? null,
     }));
-    return q ? list.filter((p) => p.title.toLowerCase().includes(q.toLowerCase())) : list;
+    return list.filter((p) => (!q || p.title.toLowerCase().includes(q.toLowerCase())) && (!draftsOnly || !p.active));
   }
   let req = createSupabaseAdmin().from("products").select("*, author:authors(name,slug), category:categories(name,slug)").order("created_at", { ascending: false }).limit(500);
   if (q) req = req.ilike("title", `%${q.replace(/[%_,()]/g, " ")}%`);
+  if (draftsOnly) req = req.eq("active", false);
   const { data, error } = await req;
   if (error) throw error;
   return (data as Product[]).map(num);

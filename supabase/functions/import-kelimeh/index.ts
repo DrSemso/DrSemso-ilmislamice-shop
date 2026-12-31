@@ -1,5 +1,7 @@
-// One-off catalog import from the partner shop kelimeh.org (Astro site, schema.org JSON-LD on every product page).
-// POST { offset, limit } with an admin's Supabase access token. Reads the partner sitemap, imports products
+// Catalog import from the partner shop kelimeh.org (Astro site, schema.org JSON-LD on every product page).
+// Weekly: POST { newOnly: true, limit } (pg_cron job public.run_kelimeh_import) adds only partner products the shop has never
+// had (not in products, not in kelimeh_seen) as hidden drafts (active = false) for the owner to review; nothing else is touched.
+// { newOnly: true, dryRun: true } just lists them. One-off full import: POST { offset, limit } with an admin's Supabase access token. Reads the partner sitemap, imports products
 // [offset, offset+limit): authors, publishers, category mapping, EUR price → dinars (× 120), cover copied to Storage. Every book gets stock 10.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
@@ -89,7 +91,7 @@ Deno.serve(async (req) => {
   }
   if (!allowed) return json({ error: "forbidden" }, 403);
 
-  const { offset = 0, limit = 10, onlyCount = false, recategorize } = await req.json().catch(() => ({}));
+  const { offset = 0, limit = 10, onlyCount = false, recategorize, newOnly = false, dryRun = false } = await req.json().catch(() => ({}));
 
   // { recategorize: { "<our category slug>": ["<product slug>", ...] } } moves already imported products.
   if (recategorize) {
@@ -103,8 +105,24 @@ Deno.serve(async (req) => {
     return json({ moved });
   }
   const sitemap = await fetch(`${SITE}/sitemap.xml`).then((r) => r.text());
-  const urls = [...sitemap.matchAll(/<loc>([^<]+\/product\/[^<]+)<\/loc>/g)].map((m) => m[1]);
-  if (onlyCount) return json({ total: urls.length });
+  const all = [...sitemap.matchAll(/<loc>([^<]+\/product\/[^<]+)<\/loc>/g)].map((m) => m[1]);
+  if (onlyCount) return json({ total: all.length });
+  if (!all.length) return json({ error: "partner sitemap empty or unreachable" }, 502);
+
+  let urls = all;
+  if (newOnly) {
+    const known = new Set<string>();
+    for (const table of ["products", "kelimeh_seen"] as const) {
+      for (let from = 0; ; from += 1000) {
+        const { data, error } = await db.from(table).select("slug").range(from, from + 999);
+        if (error) return json({ error: error.message }, 500);
+        data.forEach((r) => known.add(r.slug));
+        if (data.length < 1000) break;
+      }
+    }
+    urls = all.filter((u) => !known.has(slugOf(u)));
+    if (dryRun) return json({ total: all.length, new: urls.length, slugs: urls.map(slugOf) });
+  }
 
   const { data: cats } = await db.from("categories").select("id,slug");
   const catId = (s: string) => cats?.find((c) => c.slug === s)?.id ?? null;
@@ -119,7 +137,7 @@ Deno.serve(async (req) => {
   }
 
   const results: { slug: string; ok: boolean; error?: string }[] = [];
-  const batch = urls.slice(offset, offset + limit);
+  const batch = newOnly ? urls.slice(0, limit) : urls.slice(offset, offset + limit);
   for (let i = 0; i < batch.length; i += 4) {
     await Promise.all(batch.slice(i, i + 4).map(async (url) => {
       const slug = slugOf(url);
@@ -146,15 +164,19 @@ Deno.serve(async (req) => {
           author_id: await entity("authors", p.author),
           publisher_id: await entity("publishers", p.publisher),
           is_set: p.theirCat === "kompleti",
-          active: true,
+          active: !newOnly, // weekly imports arrive hidden, as drafts
         };
-        const { error } = await db.from("products").upsert(row, { onConflict: "slug" });
+        const { error } = newOnly
+          ? await db.from("products").insert(row)
+          : await db.from("products").upsert(row, { onConflict: "slug" });
         if (error) throw new Error(error.message);
+        await db.from("kelimeh_seen").upsert({ slug: p.slug }, { onConflict: "slug" });
         results.push({ slug, ok: true });
       } catch (e) {
         results.push({ slug, ok: false, error: String((e as Error).message ?? e) });
       }
     }));
   }
+  if (newOnly) return json({ total: all.length, new: urls.length, imported: results.filter((r) => r.ok).map((r) => r.slug), remaining: urls.length - batch.length, failed: results.filter((r) => !r.ok) });
   return json({ total: urls.length, offset, done: results.filter((r) => r.ok).length, failed: results.filter((r) => !r.ok) });
 });
