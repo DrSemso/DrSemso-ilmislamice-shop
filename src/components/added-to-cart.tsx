@@ -30,7 +30,7 @@ export function AddedToCart() {
         <div className="min-w-0">
           <p className="font-semibold leading-snug">{lastAdded.title}</p>
           <p className="text-[13px] text-muted">{lastAdded.quantity} × <Price value={lastAdded.price} /></p>
-          <p className="mt-2 text-[13px]">U korpi: {count} kom. · <Dual rsd={subtotalIn("RSD")} eur={subtotalIn("EUR")} /></p>
+          <p className="mt-2 text-[13px]">U korpi: {count} kom. · <Dual rsd={subtotalIn("RSD")} eur={subtotalIn("EUR")} bam={subtotalIn("BAM")} /></p>
         </div>
       </div>
       <div className="mt-5 grid grid-cols-2 gap-2">

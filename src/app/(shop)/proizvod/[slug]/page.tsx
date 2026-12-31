@@ -8,6 +8,7 @@ import { Check, MessageCircle, Truck, X } from "lucide-react";
 import { getProductBySlug, getProducts, getSetItems, getSetsContaining } from "@/lib/data";
 import { discountPercent, money } from "@/lib/format";
 import { ByCur, Price } from "@/components/price";
+import { ShareButton } from "@/components/share-button";
 import { BookCover } from "@/components/book-cover";
 import { AddToCart } from "@/components/add-to-cart";
 import { ProductGrid } from "@/components/product-card";
@@ -130,7 +131,10 @@ export default async function ProductPage({ params }: { params: Params }) {
 
         <div className="min-w-0">
           {product.is_set && <p className="eyebrow">Set knjiga</p>}
-          <h1 className="font-serif text-[clamp(30px,4vw,44px)] font-bold leading-[1.1]">{product.title}</h1>
+          <div className="flex items-start justify-between gap-3">
+            <h1 className="font-serif text-[clamp(30px,4vw,44px)] font-bold leading-[1.1]">{product.title}</h1>
+            <ShareButton title={product.title} path={`/proizvod/${product.slug}`} />
+          </div>
           {product.author && (
             <p className="mt-3 text-[16px]">
               <Link href={`/autori/${product.author.slug}`} className="link">{product.author.name}</Link>

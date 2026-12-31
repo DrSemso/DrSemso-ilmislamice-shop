@@ -78,7 +78,7 @@ export type Order = {
   payment?: "cod" | "bank" | "ria" | null;
   total: number;
   /** Currency the order is charged in (amounts on the order and its items are in it). */
-  currency: "RSD" | "EUR";
+  currency: "RSD" | "EUR" | "BAM";
   payment_method: string;
   status: OrderStatus;
   tracking_number: string | null;
