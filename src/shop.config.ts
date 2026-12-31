@@ -20,6 +20,8 @@ export const shop = {
       400: 3.5, 450: 4, 500: 4.5, 650: 5.5, 750: 6.5, 1000: 8.5, 1050: 9, 1100: 9.5, 2000: 17, 3300: 28, 8200: 70, 17500: 150,
     } as Record<number, number>,
     homeCountry: "Srbija", // orders shipped here are charged in dinars, all other countries in euros
+    bamCountry: "Bosna i Hercegovina", // orders shipped here are charged in konvertibilne marke (KM)
+    bamPerEur: 2, // KM price = euro price × 2
   },
   contact: {
     email: "ilmislamiceshop@gmail.com",
@@ -33,10 +35,11 @@ export const shop = {
     // price null = "po dogovoru": the shop calls the customer with the shipping cost (depends on where they order from).
     RSD: { price: 600 as number | null, freeFrom: 7000, bankPrice: 370 }, // bankPrice: courier price when paid to the bank account (not pouzeće)
     EUR: { price: null as number | null, freeFrom: 0, bankPrice: null as number | null },
+    BAM: { price: null as number | null, freeFrom: 0, bankPrice: null as number | null },
     // Free shipping above this order subtotal (in that country's currency, i.e. euros outside Serbia).
     freeByCountry: { "Crna Gora": 100 } as Record<string, number>,
     byAgreementNote: "Cijenu dostave van Srbije javljamo Vam telefonom prije slanja, zavisi od toga gdje šaljemo.",
-    countries: ["Srbija", "Bosna i Hercegovina", "Crna Gora", "Hrvatska", "Kosovo", "Makedonija", "Slovenija", "Austrija", "Njemačka", "Švicarska", "Belgija", "Holandija", "Italija", "Luksemburg", "Francuska", "Danska", "Norveška", "Švedska", "Finska", "Rusija", "Kanada", "Australija", "Drugo"],
+    countries: ["Srbija", "Bosna i Hercegovina", "Crna Gora", "Hrvatska", "Kosovo", "Makedonija", "Slovenija", "Austrija", "Njemačka", "Švicarska", "Belgija", "Holandija", "Italija", "Luksemburg", "Francuska", "Danska", "Norveška", "Švedska", "Finska", "Rusija", "Kanada", "Australija", "Turska", "Drugo"],
     deliveryTime: "2 do 5 radnih dana",
   },
   // Optional gift wrapping at checkout, priced per currency (in that currency's own units).
@@ -70,11 +73,15 @@ export const shop = {
   // Delivery and pickup summary shown in the cart overview.
   deliveryInfo: {
     shipping: "Dostava za Srbiju 600 din. pouzećem, a 370 din uz uplatu na žiro račun (cijena dostave za druge zemlje se razlikuje)",
-    extra: ["Besplatna dostava za Crnu Goru iznad 100 €"],
+    extra: [
+      "Besplatna dostava za Crnu Goru iznad 100 €",
+      "Besplatna dostava za Njemačku, Austriju, Švicarsku, Luksemburg i Holandiju za narudžbe preko 300€ (ukoliko šaljemo busem)",
+    ],
   },
   giftWrap: {
     RSD: 400,
     EUR: 3.5,
+    BAM: 7,
     label: "Zapakuj kao poklon",
     text: "Knjige zapakujemo u poklon papir, spremne za darivanje.",
   },

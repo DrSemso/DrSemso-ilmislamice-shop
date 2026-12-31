@@ -1,12 +1,14 @@
 import { shop } from "@/shop.config";
 
-export type Currency = "RSD" | "EUR";
-export const CURRENCIES: Currency[] = ["RSD", "EUR"];
+export type Currency = "RSD" | "EUR" | "BAM";
+export const CURRENCIES: Currency[] = ["RSD", "EUR", "BAM"];
 
 /** Catalog prices are stored in dinars; euros use the fixed price list when set, otherwise din / eurRate rounded to cents. */
 export function convert(base: number, cur: Currency) {
   if (cur === "RSD") return base;
-  return shop.currency.eurPrices[base] ?? Math.round((base / shop.currency.eurRate) * 100) / 100;
+  const eur = shop.currency.eurPrices[base] ?? Math.round((base / shop.currency.eurRate) * 100) / 100;
+  // Bosnia sees konvertibilne marke: exactly double the euro price (Fatih's rule).
+  return cur === "BAM" ? Math.round(eur * shop.currency.bamPerEur * 100) / 100 : eur;
 }
 
 const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "dj").toLowerCase().replace(/[^a-z]+/g, " ").trim();
@@ -29,7 +31,8 @@ export function pickupLabel(city: string, country: string) {
 
 /** Orders shipped to the home country are charged in dinars, everywhere else in euros. */
 export function currencyForCountry(country: string): Currency {
-  return country === shop.currency.homeCountry ? "RSD" : "EUR";
+  if (country === shop.currency.homeCountry) return "RSD";
+  return country === shop.currency.bamCountry ? "BAM" : "EUR";
 }
 
 // Formatted by hand so server and browser always agree (1.800 din, 15,00 €), whatever locale data is installed.
@@ -37,7 +40,7 @@ export function money(n: number, cur: Currency) {
   const digits = cur === "RSD" ? 0 : 2;
   const [int, dec] = Math.abs(n).toFixed(digits).split(".");
   const num = `${n < 0 ? "−" : ""}${int.replace(/\B(?=(\d{3})+(?!\d))/g, ".")}${dec ? `,${dec}` : ""}`;
-  return cur === "RSD" ? `${num} din` : `${num} €`;
+  return cur === "RSD" ? `${num} din` : cur === "BAM" ? `${num} KM` : `${num} €`;
 }
 
 /** A catalog (dinar) price as text in the given currency, or in both ("1.800 din / 15,00 €"). */

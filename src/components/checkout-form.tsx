@@ -205,7 +205,7 @@ export function CheckoutForm({ defaults, loggedIn }: { defaults: Defaults; logge
           <div className="flex justify-between border-t border-line pt-3 text-[18px] font-bold"><dt>{payment === "bank" ? "Za uplatu na račun" : payment === "ria" ? "Za uplatu (Ria / MoneyGram)" : pickup ? "Za plaćanje pri preuzimanju" : "Za plaćanje pouzećem"}</dt><dd className="text-right tabular-nums">{money(total, cur)}{shipping == null && <span className="block text-[12px] font-normal text-muted">+ dostava</span>}</dd></div>
         </dl>
         <p className="text-[12.5px] text-muted">
-          {cur === "RSD" ? "Za dostavu u Srbiji plaćate u dinarima." : `Za dostavu van Srbije plaćate u eurima.${shipping == null ? ` ${shop.shipping.byAgreementNote}` : ""}`}
+          {cur === "RSD" ? "Za dostavu u Srbiji plaćate u dinarima." : `Za dostavu van Srbije plaćate u ${cur === "BAM" ? "konvertibilnim markama (KM)" : "eurima"}.${shipping == null ? ` ${shop.shipping.byAgreementNote}` : ""}`}
         </p>
         {error && <p role="alert" className="rounded-[3px] bg-danger/10 p-3 text-[14px] text-danger">{error}</p>}
         <button disabled={pending} className="btn btn-dark w-full py-3.5 text-[15px]">

@@ -87,9 +87,11 @@ h1, h2, h3 {
 }
 
 /* Currency: both prices are in the HTML, the visitor's one is shown */
-.cur-eur { display: none; }
+.cur-eur, .cur-bam { display: none; }
 .theme-sun { display: none; }
 html[data-theme="dark"] .theme-sun { display: block; }
 html[data-theme="dark"] .theme-moon { display: none; }
 html[data-cur="EUR"] .cur-eur { display: inline; }
 html[data-cur="EUR"] .cur-rsd { display: none; }
+html[data-cur="BAM"] .cur-bam { display: inline; }
+html[data-cur="BAM"] .cur-rsd { display: none; }

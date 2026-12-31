@@ -12,8 +12,8 @@ import { FreeShippingBar } from "./free-shipping-bar";
 
 export function CartView() {
   const { lines, subtotalIn, setQty, remove } = useCart();
-  const sub = { RSD: subtotalIn("RSD"), EUR: subtotalIn("EUR") };
-  const ship = { RSD: shippingFor(sub.RSD, "RSD"), EUR: shippingFor(sub.EUR, "EUR") };
+  const sub = { RSD: subtotalIn("RSD"), EUR: subtotalIn("EUR"), BAM: subtotalIn("BAM") };
+  const ship = { RSD: shippingFor(sub.RSD, "RSD"), EUR: shippingFor(sub.EUR, "EUR"), BAM: shippingFor(sub.BAM, "BAM") };
 
   if (!lines.length) {
     return (
@@ -54,7 +54,7 @@ export function CartView() {
                   <span className="w-8 text-center tabular-nums">{l.quantity}</span>
                   <button aria-label="Povećaj" className="px-2.5 py-2 text-muted hover:text-ink disabled:opacity-30" disabled={l.quantity >= l.maxQty} onClick={() => setQty(l.id, l.quantity + 1)}><Plus size={14} /></button>
                 </div>
-                <span className="font-semibold tabular-nums sm:text-right"><Dual rsd={l.price * l.quantity} eur={convert(l.price, "EUR") * l.quantity} /></span>
+                <span className="font-semibold tabular-nums sm:text-right"><Dual rsd={l.price * l.quantity} eur={convert(l.price, "EUR") * l.quantity} bam={convert(l.price, "BAM") * l.quantity} /></span>
                 <button aria-label={`Ukloni ${l.title}`} onClick={() => remove(l.id)} className="w-fit text-muted hover:text-danger sm:justify-self-end">
                   <Trash2 size={17} />
                 </button>
@@ -67,11 +67,11 @@ export function CartView() {
 
       <aside className="h-fit space-y-4 bg-surface p-6 lg:sticky lg:top-36">
         <h2 className="font-serif text-[22px] font-bold">Pregled narudžbe</h2>
-        <div className="empty:hidden"><ByCur rsd={<FreeShippingBar subtotal={sub.RSD} cur="RSD" />} eur={<FreeShippingBar subtotal={sub.EUR} cur="EUR" />} /></div>
+        <div className="empty:hidden"><ByCur rsd={<FreeShippingBar subtotal={sub.RSD} cur="RSD" />} eur={<FreeShippingBar subtotal={sub.EUR} cur="EUR" />} bam={<FreeShippingBar subtotal={sub.BAM} cur="BAM" />} /></div>
         <dl className="space-y-2 text-[15px]">
-          <div className="flex justify-between"><dt>Knjige</dt><dd className="tabular-nums"><Dual rsd={sub.RSD} eur={sub.EUR} /></dd></div>
-          <div className="flex justify-between"><dt>Dostava</dt><dd className="tabular-nums"><ByCur rsd={shippingLabel(ship.RSD, "RSD")} eur={shippingLabel(ship.EUR, "EUR")} /></dd></div>
-          <div className="flex justify-between border-t border-line pt-3 text-[18px] font-bold"><dt>Ukupno</dt><dd className="text-right tabular-nums"><Dual rsd={sub.RSD + (ship.RSD ?? 0)} eur={sub.EUR + (ship.EUR ?? 0)} /><ByCur rsd={ship.RSD == null ? <span className="block text-[12px] font-normal text-muted">+ dostava</span> : null} eur={ship.EUR == null ? <span className="block text-[12px] font-normal text-muted">+ dostava</span> : null} /></dd></div>
+          <div className="flex justify-between"><dt>Knjige</dt><dd className="tabular-nums"><Dual rsd={sub.RSD} eur={sub.EUR} bam={sub.BAM} /></dd></div>
+          <div className="flex justify-between"><dt>Dostava</dt><dd className="tabular-nums"><ByCur rsd={shippingLabel(ship.RSD, "RSD")} eur={shippingLabel(ship.EUR, "EUR")} bam={shippingLabel(ship.BAM, "BAM")} /></dd></div>
+          <div className="flex justify-between border-t border-line pt-3 text-[18px] font-bold"><dt>Ukupno</dt><dd className="text-right tabular-nums"><Dual rsd={sub.RSD + (ship.RSD ?? 0)} eur={sub.EUR + (ship.EUR ?? 0)} bam={sub.BAM + (ship.BAM ?? 0)} /><ByCur rsd={ship.RSD == null ? <span className="block text-[12px] font-normal text-muted">+ dostava</span> : null} eur={ship.EUR == null ? <span className="block text-[12px] font-normal text-muted">+ dostava</span> : null} /></dd></div>
         </dl>
         <div className="space-y-3 border-t border-line pt-4 text-[14px]">
           <ul className="list-disc space-y-1 pl-5">
