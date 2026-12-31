@@ -8,7 +8,8 @@ type SP = Promise<Record<string, string | string[] | undefined>>;
 export default async function Page({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q : "";
-  const products = await adminProducts(q || undefined);
+  const drafts = "nacrti" in sp;
+  const products = await adminProducts(q || undefined, drafts);
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -22,6 +23,11 @@ export default async function Page({ searchParams }: { searchParams: SP }) {
         <input id="ap-q" name="q" defaultValue={q} placeholder="Traži po nazivu" className="input rounded-r-none border-r-0" />
         <button className="btn btn-dark rounded-l-none">Traži</button>
       </form>
+      <p className="flex flex-wrap gap-4 text-[14px]">
+        <Link href="/admin/proizvodi" className={drafts ? "link" : "font-semibold"}>Svi proizvodi</Link>
+        <Link href="/admin/proizvodi?nacrti" className={drafts ? "font-semibold" : "link"}>Nacrti i skriveni</Link>
+      </p>
+      {drafts && <p className="text-[14px] text-muted">Nove knjige sa Kelimeh stižu ovdje svakog ponedjeljka kao nacrti. Otvorite knjigu, provjerite podatke i označite „Vidljivo u trgovini“ da se pojavi kupcima.</p>}
       <div className="overflow-x-auto border border-line bg-paper">
         <table className="w-full min-w-[760px] text-[14px]">
           <thead>
